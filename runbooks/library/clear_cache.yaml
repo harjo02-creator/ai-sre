@@ -1,0 +1,26 @@
+id: clear-cache
+name: Clear Application Cache
+description: Clear cache by sending a command to the application
+risk_level: low
+requires_approval: false
+type: shell
+category: remediation
+parameters:
+  - name: service_name
+    description: Name of the service container
+    required: true
+    default: sample-app
+steps:
+  - name: clear_cache
+    action: docker exec {{ service_name }} rm -rf /tmp/cache/*
+    timeout: 20
+    description: Clear temporary cache files
+success_criteria:
+  - Command executes successfully
+  - Cache directory is cleared
+estimated_duration: 15s
+tags:
+  - cache
+  - cleanup
+  - docker
+

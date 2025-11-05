@@ -1,0 +1,30 @@
+id: check-logs
+name: Check Container Logs
+description: Retrieve recent logs from a container
+risk_level: low
+requires_approval: false
+type: shell
+category: diagnostic
+parameters:
+  - name: service_name
+    description: Name of the Docker container
+    required: true
+    default: sample-app
+  - name: lines
+    description: Number of log lines to retrieve
+    required: false
+    default: 100
+steps:
+  - name: fetch_logs
+    action: docker logs --tail {{ lines }} {{ service_name }}
+    timeout: 15
+    description: Fetch recent container logs
+success_criteria:
+  - Command executes successfully
+  - Returns log entries
+estimated_duration: 10s
+tags:
+  - diagnostic
+  - logs
+  - docker
+

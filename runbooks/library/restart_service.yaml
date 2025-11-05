@@ -1,0 +1,27 @@
+id: restart-service
+name: Restart Service
+description: Restarts a containerized service using Docker
+risk_level: medium
+requires_approval: true
+type: shell
+category: remediation
+parameters:
+  - name: service_name
+    description: Name of the Docker container to restart
+    required: true
+    default: sample-app
+steps:
+  - name: restart_container
+    action: docker restart {{ service_name }}
+    timeout: 30
+    rollback: docker start {{ service_name }}
+    description: Restart the specified container
+success_criteria:
+  - Container is running after restart
+  - No immediate errors in logs
+estimated_duration: 30s
+tags:
+  - docker
+  - restart
+  - recovery
+

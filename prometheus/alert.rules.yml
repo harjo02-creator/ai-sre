@@ -1,0 +1,89 @@
+groups:
+  - name: sample_app_alerts
+    interval: 10s
+    rules:
+      # High error rate alert
+      - alert: HighErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[1m]) > 0.05
+        for: 30s
+        labels:
+          severity: critical
+          component: sample-app
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is {{ $value | humanizePercentage }} for {{ $labels.instance }}"
+          runbook_hint: "check-logs, restart-service"
+
+      # High response time alert
+      - alert: HighResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[1m])) > 2
+        for: 1m
+        labels:
+          severity: warning
+          component: sample-app
+        annotations:
+          summary: "High response time detected"
+          description: "95th percentile response time is {{ $value }}s for {{ $labels.instance }}"
+          runbook_hint: "check_logs, scale_deployment"
+
+      # High memory usage alert
+      - alert: HighMemoryUsage
+        expr: process_resident_memory_bytes / 1024 / 1024 > 500
+        for: 2m
+        labels:
+          severity: warning
+          component: sample-app
+        annotations:
+          summary: "High memory usage detected"
+          description: "Memory usage is {{ $value | humanize }}MB for {{ $labels.instance }}"
+          runbook_hint: "restart_service, check_memory_leak"
+
+      # High CPU usage alert
+      - alert: HighCPUUsage
+        expr: rate(process_cpu_seconds_total[1m]) > 0.8
+        for: 2m
+        labels:
+          severity: warning
+          component: sample-app
+        annotations:
+          summary: "High CPU usage detected"
+          description: "CPU usage is {{ $value | humanizePercentage }} for {{ $labels.instance }}"
+          runbook_hint: "check_logs, scale_deployment"
+
+      # Service down alert
+      - alert: ServiceDown
+        expr: up{job="sample-app"} == 0
+        for: 30s
+        labels:
+          severity: critical
+          component: sample-app
+        annotations:
+          summary: "Service is down"
+          description: "{{ $labels.instance }} of job {{ $labels.job }} is down"
+          runbook_hint: "restart_service, check_health"
+
+  - name: agent_performance_alerts
+    interval: 30s
+    rules:
+      # Agent not processing alerts
+      - alert: AgentNotProcessing
+        expr: rate(agent_alerts_received_total[5m]) == 0 and rate(http_requests_total{job="sample-app",status=~"5.."}[5m]) > 0
+        for: 2m
+        labels:
+          severity: critical
+          component: ai-agent
+        annotations:
+          summary: "AI agent not processing alerts"
+          description: "Agent has not processed any alerts in 5 minutes despite active incidents"
+
+      # Low runbook success rate
+      - alert: LowRunbookSuccessRate
+        expr: rate(agent_runbook_executions_total{status="success"}[10m]) / rate(agent_runbook_executions_total[10m]) < 0.7
+        for: 5m
+        labels:
+          severity: warning
+          component: ai-agent
+        annotations:
+          summary: "Low runbook success rate"
+          description: "Runbook success rate is below 70%: {{ $value | humanizePercentage }}"
+

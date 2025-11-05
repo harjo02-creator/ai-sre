@@ -1,0 +1,30 @@
+id: restart-pods
+name: Restart Kubernetes Pods
+description: Restart pods by deleting them (they will be recreated by the deployment)
+risk_level: medium
+requires_approval: true
+type: kubernetes
+category: remediation
+parameters:
+  - name: deployment_name
+    description: Name of the deployment whose pods to restart
+    required: true
+  - name: namespace
+    description: Kubernetes namespace
+    required: true
+    default: default
+steps:
+  - name: restart_pods
+    action: rollout_restart
+    resource: deployment
+    timeout: 90
+    description: Trigger a rolling restart of pods
+success_criteria:
+  - Rollout completed successfully
+  - All new pods are running
+estimated_duration: 90s
+tags:
+  - kubernetes
+  - restart
+  - pods
+

@@ -1,0 +1,35 @@
+id: scale-deployment
+name: Scale Kubernetes Deployment
+description: Scale a Kubernetes deployment to a specified number of replicas
+risk_level: high
+requires_approval: true
+type: kubernetes
+category: remediation
+parameters:
+  - name: deployment_name
+    description: Name of the deployment to scale
+    required: true
+  - name: namespace
+    description: Kubernetes namespace
+    required: true
+    default: default
+  - name: replicas
+    description: Target number of replicas
+    required: true
+    default: 3
+steps:
+  - name: scale_deployment
+    action: scale
+    resource: deployment
+    timeout: 60
+    rollback: true
+    description: Scale the deployment to specified replicas
+success_criteria:
+  - Deployment scaled successfully
+  - All replicas are ready
+estimated_duration: 60s
+tags:
+  - kubernetes
+  - scaling
+  - remediation
+

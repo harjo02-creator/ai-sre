@@ -1,0 +1,22 @@
+id: check-disk-space
+name: Check Disk Space
+description: Check available disk space on the system
+risk_level: low
+requires_approval: false
+type: shell
+category: diagnostic
+parameters: []
+steps:
+  - name: check_disk
+    action: df -h
+    timeout: 10
+    description: Display disk usage statistics
+success_criteria:
+  - Command executes successfully
+  - Returns disk usage information
+estimated_duration: 5s
+tags:
+  - diagnostic
+  - disk
+  - system
+

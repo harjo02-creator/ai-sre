@@ -1,0 +1,50 @@
+# Docker Compose Override Example
+# Copy to docker-compose.override.yml for local development
+# This file is loaded automatically if named docker-compose.override.yml
+
+version: '3.8'
+
+services:
+  # Development overrides
+  ai-agent:
+    # Enable hot reload for development
+    volumes:
+      - ./agent:/app
+    environment:
+      - LOG_LEVEL=DEBUG
+      - CONFIDENCE_THRESHOLD=0.5  # Lower for testing
+    # Expose debugger port
+    ports:
+      - "8002:8002"
+      - "5678:5678"  # Python debugger
+
+  runbook-executor:
+    volumes:
+      - ./runbooks/executor:/app
+      - ./runbooks/library:/app/runbooks
+    environment:
+      - LOG_LEVEL=DEBUG
+
+  sample-app:
+    volumes:
+      - ./sample-app:/app
+    environment:
+      - LOG_LEVEL=DEBUG
+
+  approval-ui:
+    volumes:
+      - ./approval-ui:/app
+    # Enable Streamlit debug mode
+    command: streamlit run app.py --server.port=8501 --server.address=0.0.0.0 --server.runOnSave=true
+
+  # Add additional services for development
+  # pgadmin:
+  #   image: dpage/pgadmin4:latest
+  #   ports:
+  #     - "5050:80"
+  #   environment:
+  #     - PGADMIN_DEFAULT_EMAIL=admin@example.com
+  #     - PGADMIN_DEFAULT_PASSWORD=admin
+  #   networks:
+  #     - ai-sre-network
+

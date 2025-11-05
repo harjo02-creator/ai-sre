@@ -1,0 +1,43 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'ai-sre-poc'
+    environment: 'development'
+
+# Alertmanager configuration
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - 'alertmanager:9093'
+
+# Load rules once and periodically evaluate them
+rule_files:
+  - 'alert.rules.yml'
+
+# Scrape configurations
+scrape_configs:
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Sample application
+  - job_name: 'sample-app'
+    static_configs:
+      - targets: ['sample-app:8080']
+    metrics_path: '/metrics'
+
+  # AI Agent metrics
+  - job_name: 'ai-agent'
+    static_configs:
+      - targets: ['ai-agent:8002']
+    metrics_path: '/metrics'
+
+  # Runbook executor metrics
+  - job_name: 'runbook-executor'
+    static_configs:
+      - targets: ['runbook-executor:8001']
+    metrics_path: '/metrics'
+

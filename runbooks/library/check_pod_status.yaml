@@ -1,0 +1,30 @@
+id: check-pod-status
+name: Check Pod Status
+description: Check the status of pods in a Kubernetes deployment
+risk_level: low
+requires_approval: false
+type: kubernetes
+category: diagnostic
+parameters:
+  - name: deployment_name
+    description: Name of the deployment
+    required: true
+  - name: namespace
+    description: Kubernetes namespace
+    required: true
+    default: default
+steps:
+  - name: get_pod_status
+    action: get_pods
+    resource: pods
+    timeout: 15
+    description: Get status of all pods for the deployment
+success_criteria:
+  - Command executes successfully
+  - Returns pod status information
+estimated_duration: 10s
+tags:
+  - kubernetes
+  - diagnostic
+  - pods
+

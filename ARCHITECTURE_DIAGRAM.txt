@@ -1,0 +1,218 @@
+╔══════════════════════════════════════════════════════════════════════════════════╗
+║                         AI SRE SYSTEM ARCHITECTURE                                ║
+╚══════════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────────────┐
+│                           OBSERVABILITY LAYER                                    │
+├─────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                  │
+│  ┌─────────────┐      ┌──────────────┐      ┌──────────────┐                  │
+│  │  Grafana    │◄────►│  Prometheus  │◄────►│ Alertmanager │                  │
+│  │  :3000      │      │  :9090       │      │  :9093       │                  │
+│  │             │      │              │      │              │                  │
+│  │ Dashboards  │      │ Metrics &    │      │ Alert        │                  │
+│  │ • System    │      │ Rules        │      │ Routing      │                  │
+│  │ • Agent     │      │              │      │              │                  │
+│  └─────────────┘      └──────────────┘      └──────┬───────┘                  │
+│                              ▲                       │                          │
+│                              │                       │                          │
+└──────────────────────────────┼───────────────────────┼──────────────────────────┘
+                               │                       │
+                               │ metrics               │ webhooks
+                               │                       │
+┌──────────────────────────────┼───────────────────────▼──────────────────────────┐
+│                           AI DECISION LAYER                                      │
+├──────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                  │
+│  ┌───────────────────────────────────────────────────────────────┐             │
+│  │                      AI AGENT                                  │             │
+│  │                      :8002                                     │             │
+│  │  ┌──────────────────────────────────────────────────────────┐ │             │
+│  │  │  • Alert Webhook Receiver                                 │ │             │
+│  │  │  • Context Gathering (Prometheus queries)                 │ │             │
+│  │  │  • Historical Search (ChromaDB)                           │ │             │
+│  │  │  • Confidence Score Calculation                           │ │             │
+│  │  │  • Runbook Selection (with AI reasoning)                  │ │             │
+│  │  │  • Explanation Generation (Claude)                        │ │             │
+│  │  │  • Multi-Step Resolution Workflow                         │ │             │
+│  │  │  • Root Cause Analysis (Claude)                           │ │             │
+│  │  │  • Proactive Monitoring (background job)                  │ │             │
+│  │  │  • Incident Storage & Learning                            │ │             │
+│  │  └──────────────────────────────────────────────────────────┘ │             │
+│  │                                                                 │             │
+│  │  Powered by: Claude 3.5 Sonnet (Anthropic) + LangChain        │             │
+│  └─────────────────┬───────────────────────┬───────────────────┬──┘             │
+│                    │                       │                   │                │
+│                    ▼                       ▼                   ▼                │
+│         ┌──────────────────┐    ┌──────────────────┐  ┌──────────────────┐    │
+│         │   ChromaDB       │    │  Runbook         │  │  Approval UI     │    │
+│         │   :8000          │    │  Executor        │  │  :8501           │    │
+│         │                  │    │  :8001           │  │                  │    │
+│         │ Collections:     │    │                  │  │ Pages:           │    │
+│         │ • incidents      │    │ • Shell cmds     │  │ • Pending        │    │
+│         │ • runbook_scores │    │ • K8s ops        │  │ • Proactive      │    │
+│         │ • root_causes    │    │ • Rollbacks      │  │ • History        │    │
+│         │ • recommendations│    │                  │  │ • Status         │    │
+│         └──────────────────┘    └──────────────────┘  └──────────────────┘    │
+│                                                                                  │
+└──────────────────────────────────────────────────────────────────────────────────┘
+                                            ▲
+                                            │
+                                            │ executes runbooks
+                                            │
+┌───────────────────────────────────────────┴───────────────────────────────────────┐
+│                          EXECUTION LAYER                                          │
+├───────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                   │
+│  ┌────────────────────────────────────────────────────────────────┐             │
+│  │                    Runbook Library                              │             │
+│  │                    (YAML Definitions)                           │             │
+│  │  ┌──────────────────────────────────────────────────────────┐  │             │
+│  │  │  Shell Runbooks:                                          │  │             │
+│  │  │  • restart_service - Restart Docker containers           │  │             │
+│  │  │  • check_logs - Retrieve logs                            │  │             │
+│  │  │  • check_disk_space - Check disk usage                   │  │             │
+│  │  │  • clear_cache - Clear cache                             │  │             │
+│  │  │                                                           │  │             │
+│  │  │  Kubernetes Runbooks:                                     │  │             │
+│  │  │  • scale_deployment - Scale replicas                     │  │             │
+│  │  │  • restart_pods - Rolling restart                        │  │             │
+│  │  │  • check_pod_status - Check health                       │  │             │
+│  │  └──────────────────────────────────────────────────────────┘  │             │
+│  └────────────────────────────────────────────────────────────────┘             │
+│                                                                                   │
+└───────────────────────────────────────────────────────────────────────────────────┘
+                                            ▲
+                                            │
+                                            │ monitors
+                                            │
+┌───────────────────────────────────────────┴───────────────────────────────────────┐
+│                          APPLICATION LAYER                                        │
+├───────────────────────────────────────────────────────────────────────────────────┤
+│                                                                                   │
+│  ┌─────────────────────────────────────────────────────────────────────────┐    │
+│  │                      Sample Application                                  │    │
+│  │                      :8080                                               │    │
+│  │  ┌───────────────────────────────────────────────────────────────────┐  │    │
+│  │  │  FastAPI app with:                                                 │  │    │
+│  │  │  • Prometheus metrics (/metrics)                                   │  │    │
+│  │  │  • Health checks (/health)                                         │  │    │
+│  │  │  • Issue simulation endpoints:                                     │  │    │
+│  │  │    - POST /trigger/errors        (500 errors)                     │  │    │
+│  │  │    - POST /trigger/memory-leak   (memory leak)                    │  │    │
+│  │  │    - POST /trigger/slow-response (latency)                        │  │    │
+│  │  │    - POST /trigger/high-cpu      (CPU spike)                      │  │    │
+│  │  │    - POST /reset                 (reset all)                      │  │    │
+│  │  └───────────────────────────────────────────────────────────────────┘  │    │
+│  └─────────────────────────────────────────────────────────────────────────┘    │
+│                                                                                   │
+└───────────────────────────────────────────────────────────────────────────────────┘
+
+
+╔══════════════════════════════════════════════════════════════════════════════════╗
+║                            DATA FLOW DIAGRAM                                      ║
+╚══════════════════════════════════════════════════════════════════════════════════╝
+
+INCIDENT RESPONSE FLOW:
+
+1. Sample App ──(metrics)──► Prometheus
+                                │
+2.                              ├──(evaluate rules)──► Alert Fires!
+                                │
+3.                              └──► Alertmanager ──(webhook)──► AI Agent
+                                                                     │
+4.                                                                   ├─► Query Prometheus (metrics)
+                                                                     │
+5.                                                                   ├─► Search ChromaDB (similar incidents)
+                                                                     │
+6.                                                                   ├─► Calculate Confidence Score
+                                                                     │
+7.                                                                   ├─► Select Runbook (AI decision)
+                                                                     │
+8.                                                                   ├─► Generate Explanation (Claude)
+                                                                     │
+9.                                                                   ├─► Request Approval? (if high-risk)
+                                                                     │   │
+10.                                                                  │   └─► Approval UI ◄──► Human
+                                                                     │
+11.                                                                  ├─► Execute Runbook (via Executor)
+                                                                     │
+12.                                                                  ├─► Check if Resolved (query metrics)
+                                                                     │
+13.                                                                  ├─► Multi-Step? (repeat if needed)
+                                                                     │
+14.                                                                  ├─► Root Cause Analysis (Claude)
+                                                                     │
+15.                                                                  └─► Store Incident (ChromaDB)
+
+
+LEARNING FLOW:
+
+Incident Handled ──► Store in ChromaDB ──► Build Knowledge Base
+                            │
+                            │
+Future Alert ──────────────┘
+    │
+    └──► Query Similar ──► Retrieve Context ──► Higher Confidence ──► Better Decision
+
+
+PROACTIVE FLOW:
+
+Background Job (every 5 min) ──► Query Prometheus
+                                      │
+                                      ├─► Analyze Trends
+                                      │
+                                      ├─► Detect Anomalies
+                                      │
+                                      ├─► Generate Recommendation (Claude)
+                                      │
+                                      ├─► Store in ChromaDB
+                                      │
+                                      └─► Send to Approval UI
+
+
+╔══════════════════════════════════════════════════════════════════════════════════╗
+║                            PORTS & ACCESS                                         ║
+╚══════════════════════════════════════════════════════════════════════════════════╝
+
+Service              Port    URL                              Credentials
+────────────────────────────────────────────────────────────────────────────────────
+Approval UI          8501    http://localhost:8501            None
+Grafana              3000    http://localhost:3000            admin / admin
+Prometheus           9090    http://localhost:9090            None
+Alertmanager         9093    http://localhost:9093            None
+Sample App           8080    http://localhost:8080            None
+AI Agent             8002    http://localhost:8002            None
+Runbook Executor     8001    http://localhost:8001            None
+ChromaDB             8000    http://localhost:8000            None
+
+
+╔══════════════════════════════════════════════════════════════════════════════════╗
+║                         KEY TECHNOLOGIES                                          ║
+╚══════════════════════════════════════════════════════════════════════════════════╝
+
+AI & ML:           Claude 3.5 Sonnet (Anthropic), LangChain
+Vector Database:   ChromaDB
+Observability:     Prometheus, Grafana, Alertmanager
+Application:       FastAPI, Python 3.11
+UI:                Streamlit
+Orchestration:     Docker Compose
+Metrics Format:    Prometheus OpenMetrics
+
+
+╔══════════════════════════════════════════════════════════════════════════════════╗
+║                         NETWORK                                                   ║
+╚══════════════════════════════════════════════════════════════════════════════════╝
+
+All services run on: ai-sre-network (Docker bridge network)
+
+Internal DNS:
+  - prometheus:9090
+  - alertmanager:9093
+  - grafana:3000
+  - chromadb:8000
+  - sample-app:8080
+  - ai-agent:8002
+  - runbook-executor:8001
+  - approval-ui:8501
+
